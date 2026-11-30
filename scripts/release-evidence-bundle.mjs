@@ -10,6 +10,29 @@ const git = (args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', m
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const fail = (message) => { console.error('RELEASE EVIDENCE ERROR: ' + message); process.exit(1); };
 
+function validateEvidence(evidence, commit) {
+  if (!Array.isArray(evidence)) fail('automatedEvidence must be an array');
+  const required = ['CI', 'Cross-browser compatibility and security audit', 'Regenerate ProofGap Cite showcase'];
+  const byName = new Map();
+  const runIds = new Set();
+  for (const item of evidence) {
+    if (!item || item.result !== 'success' || item.validatedCommit !== commit ||
+        typeof item.url !== 'string' || !item.url.startsWith('https://') ||
+        !Number.isInteger(item.runId) || item.runId <= 0) {
+      fail('automated evidence must be successful, linked, and bound to the exact source commit');
+    }
+    if (item.url !== 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/' + item.runId) fail('workflow URL does not match run ID and repository');
+    if (byName.has(item.name)) fail('duplicate automated evidence workflow: ' + item.name);
+    if (!required.includes(item.name) || runIds.has(item.runId)) fail('unexpected workflow or duplicate run ID');
+    runIds.add(item.runId);
+    byName.set(item.name, item);
+  }
+  for (const name of required) {
+    if (!byName.has(name)) fail('missing required automated evidence: ' + name);
+  }
+  return required;
+}
+
 function verify(dir) {
   const folder = resolve(dir);
   const sumsFile = join(folder, 'SHA256SUMS');
@@ -35,25 +58,7 @@ function verify(dir) {
   if (!manifest.source || !/^[a-f0-9]{40}$/.test(manifest.source.commit || '')) fail('manifest source commit is missing or invalid');
   const sourceLine = lines.find((line) => line.endsWith('  source.tar'));
   if (!sourceLine || manifest.sourceArchiveSha256 !== sourceLine.slice(0, 64)) fail('manifest/source archive checksum mismatch');
-  if (!Array.isArray(manifest.automatedEvidence)) fail('automatedEvidence must be an array');
-  const required = ['CI', 'Cross-browser compatibility and security audit', 'Regenerate ProofGap Cite showcase'];
-  const byName = new Map();
-  const runIds = new Set();
-  for (const item of manifest.automatedEvidence) {
-    if (!item || item.result !== 'success' || item.validatedCommit !== manifest.source.commit ||
-        typeof item.url !== 'string' || !item.url.startsWith('https://') ||
-        !Number.isInteger(item.runId) || item.runId <= 0) {
-      fail('automated evidence must be successful, linked, and bound to the exact source commit');
-    }
-    if (item.url !== 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/' + item.runId) fail('workflow URL does not match run ID and repository');
-    if (byName.has(item.name)) fail('duplicate automated evidence workflow: ' + item.name);
-    if (!required.includes(item.name) || runIds.has(item.runId)) fail('unexpected workflow or duplicate run ID');
-    runIds.add(item.runId);
-    byName.set(item.name, item);
-  }
-  for (const name of required) {
-    if (!byName.has(name)) fail('missing required automated evidence: ' + name);
-  }
+  const required = validateEvidence(manifest.automatedEvidence, manifest.source.commit);
   console.log('STRUCTURALLY CONSISTENT exact-SHA workflow references (remote results not queried): ' + required.join(', '));
   console.log('DECLARED source commit ' + manifest.source.commit + ' (not independently authenticated)');
   console.log('Checksum verification proves byte integrity only; it is not production approval.');
@@ -67,13 +72,7 @@ function build(outputArg) {
   if (process.env.PROOFGAP_AUTOMATED_EVIDENCE_JSON) {
     try { automatedEvidence = JSON.parse(process.env.PROOFGAP_AUTOMATED_EVIDENCE_JSON); }
     catch { fail('PROOFGAP_AUTOMATED_EVIDENCE_JSON is not valid JSON'); }
-    if (!Array.isArray(automatedEvidence) || automatedEvidence.some((item) => item.result !== 'success' || item.validatedCommit !== commit || typeof item.url !== 'string')) {
-      fail('automated evidence must contain successful runs validated against the exact source commit');
-    }
-    const names = new Set(automatedEvidence.map((item) => item.name));
-    for (const required of ['CI', 'Cross-browser compatibility and security audit', 'Regenerate ProofGap Cite showcase']) {
-      if (!names.has(required)) fail('missing successful exact-SHA workflow evidence: ' + required);
-    }
+    validateEvidence(automatedEvidence, commit);
   }
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   const output = resolve(outputArg || join(root, '..', 'proofgap-release-evidence-' + commit.slice(0, 12)));
