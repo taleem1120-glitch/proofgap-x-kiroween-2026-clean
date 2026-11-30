@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync, lstatSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,18 +13,23 @@ const fail = (message) => { console.error('RELEASE EVIDENCE ERROR: ' + message);
 function verify(dir) {
   const folder = resolve(dir);
   const sumsFile = join(folder, 'SHA256SUMS');
-  if (!existsSync(sumsFile)) fail('SHA256SUMS is missing');
+  if (!existsSync(sumsFile) || !lstatSync(sumsFile).isFile()) fail('SHA256SUMS is missing or not a regular file');
   const lines = readFileSync(sumsFile, 'utf8').trim().split(/\r?\n/).filter(Boolean);
   if (!lines.length) fail('SHA256SUMS is empty');
+  const seen = new Set();
   for (const line of lines) {
     const match = /^([a-f0-9]{64})  ([A-Za-z0-9._-]+)$/.exec(line);
     if (!match) fail('invalid checksum line: ' + line);
+    if (!['manifest.json', 'source.tar'].includes(match[2]) || seen.has(match[2])) fail('unexpected or duplicate checksum entry');
+    seen.add(match[2]);
     const file = join(folder, match[2]);
     if (!existsSync(file)) fail('missing file: ' + match[2]);
+    if (!lstatSync(file).isFile()) fail('not a regular file: ' + match[2]);
     const actual = hash(readFileSync(file));
     if (actual !== match[1]) fail('checksum mismatch: ' + match[2]);
     console.log('OK ' + match[2] + ' ' + actual);
   }
+  if (seen.size !== 2) fail('checksum list must cover manifest.json and source.tar');
   const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
   if (manifest.schema !== 'proofgap-release-evidence/v1') fail('unsupported manifest schema');
   if (!manifest.source || !/^[a-f0-9]{40}$/.test(manifest.source.commit || '')) fail('manifest source commit is missing or invalid');
@@ -39,13 +44,14 @@ function verify(dir) {
         !Number.isInteger(item.runId) || item.runId <= 0) {
       fail('automated evidence must be successful, linked, and bound to the exact source commit');
     }
+    if (item.url !== 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/' + item.runId) fail('workflow URL does not match run ID and repository');
     if (byName.has(item.name)) fail('duplicate automated evidence workflow: ' + item.name);
     byName.set(item.name, item);
   }
   for (const name of required) {
     if (!byName.has(name)) fail('missing required automated evidence: ' + name);
   }
-  console.log('VERIFIED exact-SHA automated evidence: ' + required.join(', '));
+  console.log('STRUCTURALLY CONSISTENT exact-SHA workflow references (remote results not queried): ' + required.join(', '));
   console.log('VERIFIED commit ' + manifest.source.commit);
   console.log('Checksum verification proves byte integrity only; it is not production approval.');
 }
