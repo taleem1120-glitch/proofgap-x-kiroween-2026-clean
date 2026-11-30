@@ -17,7 +17,7 @@ function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'proofgap-bundle-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const archive = Buffer.from('synthetic archive fixture, not a real release');
-  const manifest = { schema: 'proofgap-release-evidence/v1', source: { commit },
+  const manifest = { schema: 'proofgap-release-evidence/v1', repository: base.split('/actions/')[0], source: { commit },
     sourceArchiveSha256: hash(archive), automatedEvidence: names.map((name,i) =>
       ({ name, runId: i+1, result: 'success', validatedCommit: commit, url: base+(i+1) })) };
   const save = () => {
@@ -84,4 +84,9 @@ test('same run cannot stand for multiple workflows',t=>{
   f.manifest.automatedEvidence[1].url=base+'1';
   f.save();
   assert.match(f.verify().stderr,/duplicate run ID/);
+});
+
+test('foreign manifest repository rejected',t=>{
+  const f=fixture(t); f.manifest.repository='https://example.org/repo'; f.save();
+  assert.match(f.verify().stderr,/unexpected manifest repository/);
 });
