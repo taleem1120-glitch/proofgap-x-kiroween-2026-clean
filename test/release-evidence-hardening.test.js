@@ -77,3 +77,11 @@ test('wrong source commit rejected even after rehash',t=>{
   f.save();
   assert.notEqual(f.verify().status,0);
 });
+
+test('same run cannot stand for multiple workflows',t=>{
+  const f=fixture(t);
+  f.manifest.automatedEvidence[1].runId=1;
+  f.manifest.automatedEvidence[1].url=base+'1';
+  f.save();
+  assert.match(f.verify().stderr,/duplicate run ID/);
+});
