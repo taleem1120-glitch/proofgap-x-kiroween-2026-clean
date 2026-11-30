@@ -37,8 +37,9 @@ function verify(dir) {
   const folder = resolve(dir);
   const sumsFile = join(folder, 'SHA256SUMS');
   if (!existsSync(sumsFile) || !lstatSync(sumsFile).isFile()) fail('SHA256SUMS is missing or not a regular file');
+  if (lstatSync(sumsFile).size > 4096) fail('checksum file too large');
   const lines = readFileSync(sumsFile, 'utf8').trim().split(/\r?\n/).filter(Boolean);
-  if (!lines.length) fail('SHA256SUMS is empty');
+  if (lines.length !== 2) fail('checksum list must contain exactly two entries');
   const seen = new Set();
   for (const line of lines) {
     const match = /^([a-f0-9]{64})  ([A-Za-z0-9._-]+)$/.exec(line);
@@ -48,6 +49,8 @@ function verify(dir) {
     const file = join(folder, match[2]);
     if (!existsSync(file)) fail('missing file: ' + match[2]);
     if (!lstatSync(file).isFile()) fail('not a regular file: ' + match[2]);
+    const limit = match[2] === 'manifest.json' ? 1024 * 1024 : 256 * 1024 * 1024;
+    if (lstatSync(file).size > limit) fail('bundle file too large: ' + match[2]);
     const actual = hash(readFileSync(file));
     if (actual !== match[1]) fail('checksum mismatch: ' + match[2]);
     console.log('OK ' + match[2] + ' ' + actual);
