@@ -90,3 +90,8 @@ test('foreign manifest repository rejected',t=>{
   const f=fixture(t); f.manifest.repository='https://example.org/repo'; f.save();
   assert.match(f.verify().stderr,/unexpected manifest repository/);
 });
+
+test('oversized checksum input is rejected',t=>{
+  const f=fixture(t); writeFileSync(join(f.dir,'SHA256SUMS'),'x'.repeat(4097));
+  assert.match(f.verify().stderr,/checksum file too large/);
+});
