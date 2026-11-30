@@ -18,7 +18,7 @@ function validateEvidence(evidence, commit) {
   for (const item of evidence) {
     if (!item || item.result !== 'success' || item.validatedCommit !== commit ||
         typeof item.url !== 'string' || !item.url.startsWith('https://') ||
-        !Number.isInteger(item.runId) || item.runId <= 0) {
+        !Number.isSafeInteger(item.runId) || item.runId <= 0) {
       fail('automated evidence must be successful, linked, and bound to the exact source commit');
     }
     if (item.url !== 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/' + item.runId) fail('workflow URL does not match run ID and repository');
@@ -53,11 +53,15 @@ function verify(dir) {
     console.log('OK ' + match[2] + ' ' + actual);
   }
   if (seen.size !== 2) fail('checksum list must cover manifest.json and source.tar');
-  const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
+  let manifest;
+  try { manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8')); }
+  catch { fail('invalid manifest JSON'); }
+  if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) fail('invalid manifest object');
   if (manifest.schema !== 'proofgap-release-evidence/v1') fail('unsupported manifest schema');
-  if (!manifest.source || !/^[a-f0-9]{40}$/.test(manifest.source.commit || '')) fail('manifest source commit is missing or invalid');
+  if (!manifest.source || typeof manifest.source.commit !== 'string' || !/^[a-f0-9]{40}$/.test(manifest.source.commit)) fail('manifest source commit is missing or invalid');
   const sourceLine = lines.find((line) => line.endsWith('  source.tar'));
   if (!sourceLine || manifest.sourceArchiveSha256 !== sourceLine.slice(0, 64)) fail('manifest/source archive checksum mismatch');
+  if (manifest.repository !== 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean') fail('unexpected manifest repository');
   const required = validateEvidence(manifest.automatedEvidence, manifest.source.commit);
   console.log('STRUCTURALLY CONSISTENT exact-SHA workflow references (remote results not queried): ' + required.join(', '));
   console.log('DECLARED source commit ' + manifest.source.commit + ' (not independently authenticated)');
