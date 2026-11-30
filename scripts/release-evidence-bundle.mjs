@@ -38,6 +38,7 @@ function verify(dir) {
   if (!Array.isArray(manifest.automatedEvidence)) fail('automatedEvidence must be an array');
   const required = ['CI', 'Cross-browser compatibility and security audit', 'Regenerate ProofGap Cite showcase'];
   const byName = new Map();
+  const runIds = new Set();
   for (const item of manifest.automatedEvidence) {
     if (!item || item.result !== 'success' || item.validatedCommit !== manifest.source.commit ||
         typeof item.url !== 'string' || !item.url.startsWith('https://') ||
@@ -46,13 +47,15 @@ function verify(dir) {
     }
     if (item.url !== 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/' + item.runId) fail('workflow URL does not match run ID and repository');
     if (byName.has(item.name)) fail('duplicate automated evidence workflow: ' + item.name);
+    if (!required.includes(item.name) || runIds.has(item.runId)) fail('unexpected workflow or duplicate run ID');
+    runIds.add(item.runId);
     byName.set(item.name, item);
   }
   for (const name of required) {
     if (!byName.has(name)) fail('missing required automated evidence: ' + name);
   }
   console.log('STRUCTURALLY CONSISTENT exact-SHA workflow references (remote results not queried): ' + required.join(', '));
-  console.log('VERIFIED commit ' + manifest.source.commit);
+  console.log('DECLARED source commit ' + manifest.source.commit + ' (not independently authenticated)');
   console.log('Checksum verification proves byte integrity only; it is not production approval.');
 }
 
