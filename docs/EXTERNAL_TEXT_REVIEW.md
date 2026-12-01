@@ -24,3 +24,14 @@ Competition application revision [dd11ac1](https://github.com/taleem1120-glitch/
 | Pooled descriptive counts | 158 | 0 | 200 | 42 | 79% | 88.27% | 100% |
 
 ExAra source: https://zenodo.org/records/6607799. Generated pair-file SHA-256: 027d24971f07a679940198f8bb98a4ac5e1a07c22ba4392d3d247c7c2ea3efba. Archive checksum verified during CI. Duplicate filenames resolved using unique directory proximity; this is a heuristic requiring manual annotation validation, not a proof of correct pairing. Corpus split is not asserted. Negatives are unannotated cross-pairs and sources may repeat. Arabic folding did not increase recall in this sample. Pooled numbers are descriptive, not population estimates or cross-language translation accuracy. All observed false positives are zero, not guaranteed zero risk. The frozen research detector is not deployed. 42 annotated positive pairs were missed; do not represent absence of a cue as independence.
+
+## Latest exploratory candidate — frozen 58af8f8
+[Exact research revision](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/commit/58af8f8ae96dede64d4c8011c8f0169a1e85567e) · [Successful bilingual run](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46725919033).
+
+| Previously inspected corpus | TP | FP | TN | FN | Recall | Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| PAN13 second sample | 74 | 0 | 100 | 26 | 74% | 100% |
+| ExAra | 91 | 0 | 100 | 9 | 91% | 100% |
+| Pooled descriptive counts | 165 | 0 | 200 | 35 | 82.5% | 100% |
+
+Observed precision 100%; pooled F1 90.41%. These are reused diagnostics, not fresh holdout estimates. Freeze the research candidate rather than continue tuning on these samples. No semantic equivalence or translation detection has been established. No automatic source merging or production deployment is authorized. The competition release remains the stable application; the experimental branch can be reproduced separately. Next research gate: independently adjudicated hard negatives and previously unseen corpora, with source/work-level disjointness. Next commercial gate: independent security, privacy, accessibility and representative-user reviews under the operator runbook. No gate waived.
