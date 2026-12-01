@@ -97,3 +97,15 @@ test('overlapping passages on different alignments are both evaluated; longest r
   assert.equal(result.longestRunTokens, 120);
   assert.ok(result.candidates.some(x => x.tokens === 120));
 });
+
+test('bounded candidate list retains longest passage even when discovered last', () => {
+  const blocks = [65,75,110].map((n,b) => Array.from({length:n},(_,i)=>`unique${b}token${i}`).join(' '));
+  const a = blocks.join(' leftseparator ');
+  const b = blocks.join(' rightseparator ');
+  const result = detectSharedPassage(a,b,{maxCandidates:1,maxComparisons:100000});
+  assert.equal(result.incomplete,false);
+  assert.equal(result.longestRunTokens,110);
+  assert.equal(result.candidates.length,1);
+  assert.equal(result.candidates[0].tokens,110);
+  assert.equal(result.coverage.a,110/result.tokenCounts.a);
+});
