@@ -1,0 +1,20 @@
+name: Research text review
+on:
+  push:
+    branches: [research/independent-text-review]
+    paths:
+      - 'research/text-review/**'
+      - '.github/workflows/research-text-review.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '22'
+      - run: node --test research/text-review/review.test.mjs
+      - run: node --check research/text-review/evaluate-file.mjs
