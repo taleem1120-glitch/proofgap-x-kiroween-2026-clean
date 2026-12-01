@@ -8,6 +8,7 @@ class Tests(unittest.TestCase):
    p=Path(d)/'a.docx'
    with zipfile.ZipFile(p,'w') as z:z.writestr('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>Evidence</w:t></w:r></w:p></w:document>')
    self.assertEqual(extract(p)['text'],'Evidence')
+   self.assertTrue(extract(p)['incomplete'])
  def test_dtd(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'a.docx'

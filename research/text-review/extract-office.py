@@ -38,7 +38,7 @@ def extract(path):
             text=out.read_text(encoding='utf-8')
         # First 20 pages only: never claim complete extraction.
     else: raise ValueError('unsupported extension')
-    return {'text':text[:MAX_OUTPUT],'incomplete':ext=='.pdf' or len(text)>MAX_OUTPUT or not text.strip(),'basis':'experimental_extraction_not_authentication'}
+    return {'text':text[:MAX_OUTPUT],'incomplete':True,'basis':'partial_extraction_not_authentication'}
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('file');a=p.parse_args()
     try: print(json.dumps(extract(a.file),ensure_ascii=False))
