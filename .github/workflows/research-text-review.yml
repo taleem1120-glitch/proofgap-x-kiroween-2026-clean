@@ -23,7 +23,6 @@ jobs:
       - run: python3 -m unittest discover -s research/text-review -p test_extract.py
 
       - name: External PAN13 diagnostic
-        if: false # previously measured frozen English candidate; avoid duplicate compute
         run: |
           curl --fail --location --retry 2 --max-time 120 -o /tmp/pan13.zip 'https://zenodo.org/records/3715980/files/pan13-text-alignment-test-and-training.zip?download=1'
           python3 research/text-review/pan13.py /tmp/pan13.zip /tmp/pan13.jsonl
