@@ -109,3 +109,14 @@ test('bounded candidate list retains longest passage even when discovered last',
   assert.equal(result.candidates[0].tokens,110);
   assert.equal(result.coverage.a,110/result.tokenCounts.a);
 });
+
+test('oversized character inputs fail closed regardless of counterpart or order', () => {
+  const huge = 'x'.repeat(200001);
+  for (const [a,b] of [[huge, passage], [passage, huge], [huge, 'short']]) {
+    const result = detectSharedPassage(a,b);
+    assert.equal(result.review,true);
+    assert.equal(result.incomplete,true);
+    assert.equal(result.basis,'character_limit_exceeded_manual_review');
+    assert.deepEqual(result.candidates,[]);
+  }
+});

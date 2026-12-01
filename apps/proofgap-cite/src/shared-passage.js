@@ -5,12 +5,13 @@
  */
 const MAX_TOKENS = 20_000;
 const normalize = (value) => {
-  if (typeof value !== 'string' || value.length > 200_000) return null;
+  if (typeof value !== 'string') return null;
+  if (value.length > 200_000) return { overflow: true, tokens: null, limit: 'character' };
   const normalized = value.normalize('NFKC').toLocaleLowerCase('und');
   const tokens = [];
   for (const match of normalized.matchAll(/[\p{L}\p{M}\p{N}]+/gu)) {
     tokens.push(match[0]);
-    if (tokens.length > MAX_TOKENS) return { overflow: true, tokens: null };
+    if (tokens.length > MAX_TOKENS) return { overflow: true, tokens: null, limit: 'token' };
   }
   return tokens.length >= 30 ? { overflow: false, tokens } : null;
 };
@@ -47,7 +48,7 @@ export function detectSharedPassage(a, b, { minRunTokens = 60, maxCandidates = 2
   }
   const normalizedA = normalize(a), normalizedB = normalize(b);
   if (normalizedA?.overflow || normalizedB?.overflow) {
-    return { review: true, incomplete: true, longestRunTokens: 0, tokenCounts: { a: null, b: null }, coverage: { a: null, b: null }, basis: 'token_limit_exceeded_manual_review', candidates: [] };
+    return { review: true, incomplete: true, longestRunTokens: 0, tokenCounts: { a: null, b: null }, coverage: { a: null, b: null }, basis: normalizedA?.limit === 'character' || normalizedB?.limit === 'character' ? 'character_limit_exceeded_manual_review' : 'token_limit_exceeded_manual_review', candidates: [] };
   }
   if (!normalizedA || !normalizedB) return { review: false, incomplete: false, longestRunTokens: 0, tokenCounts: { a: normalizedA?.tokens?.length ?? null, b: normalizedB?.tokens?.length ?? null }, coverage: { a: null, b: null }, basis: 'unsupported_or_short', candidates: [] };
   const A = normalizedA.tokens, B = normalizedB.tokens;
