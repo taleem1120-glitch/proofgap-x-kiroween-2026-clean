@@ -19,4 +19,5 @@ jobs:
       - run: node --test research/text-review/review.test.mjs
       - run: node --check research/text-review/evaluate-file.mjs
 
+      - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils)
       - run: python3 -m unittest discover -s research/text-review -p test_extract.py

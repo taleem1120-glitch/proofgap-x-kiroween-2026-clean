@@ -1,8 +1,9 @@
 import {findNearDuplicatePairs} from '../../apps/proofgap-cite/src/text-similarity.js';
 export function arabicReview(a,b) {
  const normalize=s=>s.normalize('NFKC').replace(/[\u0640\u064B-\u0652\u0670]/gu,'');
- if(![a,b].every(s=>typeof s==='string'&&s.length<=4000)) return {review:false,incomplete:true};
+ if(![a,b].every(s=>typeof s==='string')) return {review:false,incomplete:true};
  if(![a,b].every(s=>/\p{Script=Arabic}/u.test(s))) return {review:false,incomplete:false};
+ if(![a,b].every(s=>s.length<=4000)) return {review:false,incomplete:true};
  const x=normalize(a),y=normalize(b);
  if(x===y&&x!==a&&a!==b&&Array.from(x.replace(/[^\p{L}\p{N}]/gu,'')).length>=120)return {review:true,incomplete:false};
  if(x===y&&y!==b&&a!==b&&Array.from(x.replace(/[^\p{L}\p{N}]/gu,'')).length>=120)return {review:true,incomplete:false};

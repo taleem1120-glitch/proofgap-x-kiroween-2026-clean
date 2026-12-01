@@ -21,4 +21,20 @@ class Tests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d)/'a.pdf';p.write_bytes(b'bad')
    with self.assertRaises(ValueError):extract(p)
+ def test_valid_pdf(self):
+  # Minimal real PDF with correct byte offsets, not a mocked converter.
+  import shutil
+  self.assertIsNotNone(shutil.which('pdftotext'))
+  stream=b'BT /F1 12 Tf 50 700 Td (Evidence verification) Tj ET'
+  objects=[b'<< /Type /Catalog /Pages 2 0 R >>',b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',b'<< /Length '+str(len(stream)).encode()+b' >>\nstream\n'+stream+b'\nendstream']
+  data=b'%PDF-1.4\n';offsets=[]
+  for i,obj in enumerate(objects,1):
+   offsets.append(len(data));data+=str(i).encode()+b' 0 obj\n'+obj+b'\nendobj\n'
+  xref=len(data);data+=b'xref\n0 6\n0000000000 65535 f \n'
+  for offset in offsets:data+=f'{offset:010d} 00000 n \n'.encode()
+  data+=f'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n'.encode()
+  with tempfile.TemporaryDirectory() as d:
+   p=Path(d)/'valid.pdf';p.write_bytes(data);result=extract(p)
+   self.assertIn('Evidence verification',result['text'])
+   self.assertTrue(result['incomplete'])
 if __name__=='__main__':unittest.main()
