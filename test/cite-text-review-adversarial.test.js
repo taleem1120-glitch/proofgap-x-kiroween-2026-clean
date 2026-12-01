@@ -78,6 +78,7 @@ test('missing saved text produces an incomplete-scan warning rather than a clean
     assert.equal(report.claims[0].decision, 'abstain_suspected_shared_origin');
     assert.ok(report.claims[0].findings.some((f) => f.code === 'SHARED_PASSAGE_SCAN_INCOMPLETE'));
     assert.equal(report.claims[0].sharedPassageReview.status, 'incomplete');
+    assert.ok(report.claims[0].missing.some((m) => m.includes('the bounded text scan was incomplete')), 'the narrative must agree with incomplete extraction');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
