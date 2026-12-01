@@ -27,3 +27,4 @@ jobs:
           curl --fail --location --retry 2 --max-time 120 -o /tmp/pan13.zip 'https://zenodo.org/records/3715980/files/pan13-text-alignment-test-and-training.zip?download=1'
           python3 research/text-review/pan13.py /tmp/pan13.zip /tmp/pan13.jsonl
           node research/text-review/evaluate-file.mjs /tmp/pan13.jsonl
+          node research/text-review/evaluate-file.mjs /tmp/pan13.jsonl.fresh fresh

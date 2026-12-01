@@ -42,3 +42,24 @@ with zipfile.ZipFile(p) as z:
  with open(sys.argv[2],'w',encoding='utf8') as out:
   for _,a,b,label in positive+negative:out.write(json.dumps(dict(a=a,b=b,label=label),ensure_ascii=False)+'\n')
  print('PAN13 test pairs:',len(positive),len(negative),'negative labels are unannotated cross-pairs')
+ # Reserve a genuinely document-disjoint diagnostic from the remaining corpus.
+ # Exclude filenames and exact content hashes seen in ALL exploratory pairs.
+ def digest(s):return hashlib.sha256(s.encode('utf8')).hexdigest()
+ used_names={k[0] for k,_,_,_ in positive+negative}|{k[1] for k,_,_,_ in positive}
+ used_hashes={digest(s) for _,a,b,_ in positive+negative for s in (a,b)}
+ pool=[(k,a,b,l) for k,a,b,l in rows[100:] if not (set(k)&used_names) and not ({digest(a),digest(b)}&used_hashes)]
+ chosen=[];occupied=set()
+ for k,a,b,l in pool:
+  if set(k)&occupied:continue
+  chosen.append((k,a,b,l));occupied.update(k)
+  if len(chosen)>=100:break
+ # Negative pairing is deterministic, without reusing sources from exploration.
+ fresh=[]
+ for k,a,b,l in chosen:
+  candidates=[(other,bb) for other,_,bb,_ in chosen if other[1]!=k[1] and (k[0],other[1]) not in seen and digest(bb)!=digest(b)]
+  if not candidates:continue
+  other,bb=candidates[0];fresh.extend([dict(a=a,b=b,label=True),dict(a=a,b=bb,label=False)])
+ if len(fresh)<20:raise RuntimeError('Insufficient document-disjoint pairs')
+ with open(sys.argv[2]+'.fresh','w',encoding='utf8') as out:
+  for row in fresh:out.write(json.dumps(row,ensure_ascii=False)+'\n')
+ print('Document-disjoint diagnostic pairs:',len(fresh))

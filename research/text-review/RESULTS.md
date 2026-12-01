@@ -1,2 +1,4 @@
 # External diagnostic record
 PAN13 exploratory sample (run 46719945539): 100 annotated positive and 100 unannotated cross-pairs. Exact 14 TP; lexical 45 TP; hybrid 46 TP, 0 FP on this sample, 54 FN. Coverage 100%. Cross-pairs are not certified independent. The sample is reused; no generalization or zero-FP claim. Character-window candidate adds inflection-sensitive lexical features, not semantic or translation detection. Do not merge without fresh document-disjoint evaluation, security review and evidence of usefulness. PDF/DOCX extractor remains experimental and separate. Arabic external evaluation remains open.
+
+PAN13 run 46720927038: expanded hybrid 66 TP, 0 FP, 100 TN, 34 FN. Next gate: freeze candidate and evaluate remaining document-disjoint pairs; no tuning on this fresh diagnostic. Exact-content overlap with exploratory pairs excluded. Near-duplicate documents and common underlying works may still cross the split; negative labels remain provisional.
