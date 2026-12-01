@@ -4,6 +4,8 @@ Explainable evidence-confidence stress testing for digital investigations (Kirow
 
 > **Status: prototype (package 0.5.0; analysis policy 0.4.0, unchanged in Phase 11; ProofGap Cite 0.1.0).** Not forensic software; not independently reviewed or validated; not enterprise-ready. Output describes the *structure of support under declared provenance*. It never states guilt, intent, or authenticity.
 
+**New external research evidence:** [PAN13 diagnostic and commercial limitations](docs/EXTERNAL_TEXT_REVIEW.md). Experimental algorithms are separate from the submitted application; results do not measure forensic accuracy.
+
 ## What it does
 Reads a structured JSON case and answers, per claim: *how many genuinely independent origins stand behind the support, and what exactly is missing?*
 - **Independence engine** – derived copies, shared origin groups, identical artifacts and bridge sources collapse into one origin, with plain-language reasons. Independence is always labelled **declared, not verified**.
