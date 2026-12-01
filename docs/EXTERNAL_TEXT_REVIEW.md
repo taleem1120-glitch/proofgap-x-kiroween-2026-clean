@@ -10,6 +10,17 @@ Fresh sample: recall 69%, precision 100% observed, F1 81.66%. Zero observed fals
  
 [Exploratory run](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46720927038) · [Fresh diagnostic run](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46721386005).
  
-PAN13 data: https://zenodo.org/records/3715980. Negative pairs are unannotated cross-pairs, not certified unrelated. Exact file/name overlap with exploratory data excluded; underlying works may overlap. This is text retrieval, not provenance verification. No independent human validation, Arabic external results, semantic translation detection, or production approval. PDF/DOCX extraction prototypes passed research tests but are not integrated into the application. PDF limited to first 20 pages and marked incomplete. Do not use them on hostile documents outside an isolated sandbox.
+PAN13 data: https://zenodo.org/records/3715980. Negative pairs are unannotated cross-pairs, not certified unrelated. Exact file/name overlap with exploratory data excluded; underlying works may overlap. This is text retrieval, not provenance verification. No independent human validation, semantic translation detection, or production approval. PDF/DOCX extraction prototypes passed research tests but are not integrated into the application. PDF limited to first 20 pages and marked incomplete. Do not use them on hostile documents outside an isolated sandbox.
  
 Competition application revision [dd11ac1](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/commit/dd11ac151968ee877e66ddcb2c56869e5c1114ab) passed [CI](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46663000124), [published byte verification](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46663000090), [multilingual browser smoke](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46663000224) and [security/browser audit](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46663000255). Research is intentionally isolated. For commercial pilot requirements see FINAL_RELEASE_GATE_AND_OPERATOR_RUNBOOK.md; no gate is waived.
+
+## Arabic external diagnostic (ExAra)
+[Research revision 47419f7](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/commit/47419f7babf86c6d4b45863b45f040f52e81b8c9) · [Successful run 46723783212](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46723783212).
+
+| Corpus | TP | FP | TN | FN | Recall | F1 | Coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PAN13 fresh diagnostic | 69 | 0 | 100 | 31 | 69% | 81.66% | 100% |
+| ExAra | 89 | 0 | 100 | 11 | 89% | 94.18% | 100% |
+| Pooled descriptive counts | 158 | 0 | 200 | 42 | 79% | 88.27% | 100% |
+
+ExAra source: https://zenodo.org/records/6607799. Generated pair-file SHA-256: 027d24971f07a679940198f8bb98a4ac5e1a07c22ba4392d3d247c7c2ea3efba. Archive checksum verified during CI. Duplicate filenames resolved using unique directory proximity; this is a heuristic requiring manual annotation validation, not a proof of correct pairing. Corpus split is not asserted. Negatives are unannotated cross-pairs and sources may repeat. Arabic folding did not increase recall in this sample. Pooled numbers are descriptive, not population estimates or cross-language translation accuracy. All observed false positives are zero, not guaranteed zero risk. The frozen research detector is not deployed. 42 annotated positive pairs were missed; do not represent absence of a cue as independence.
