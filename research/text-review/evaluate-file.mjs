@@ -1,5 +1,6 @@
 import {readFileSync,statSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {longReview,metrics} from './long-review.mjs';
 import {evaluate,arabicReview} from './review.mjs';
 import {findNearDuplicatePairs} from '../../apps/proofgap-cite/src/text-similarity.js';
 import {detectSharedPassage} from '../../apps/proofgap-cite/src/shared-passage.js';
@@ -10,4 +11,4 @@ const rows=bytes.toString('utf8').split(/\r?\n/).filter(Boolean).map(x=>JSON.par
 if(!rows.length||rows.length>2000||!rows.some(x=>x.label===true)||!rows.some(x=>x.label===false))throw new Error('Need both classes, up to 2000 pairs');
 const baseline=(a,b)=>{if(a.length>200000||b.length>200000)return {review:false,incomplete:true};const p=detectSharedPassage(a,b);const n=findNearDuplicatePairs([{id:'a',text:a},{id:'b',text:b}],{minSimilarity:.84});return {review:p.review||n.pairs.length>0,incomplete:p.incomplete||n.truncated};};
 const augmented=(a,b)=>{const x=baseline(a,b),y=arabicReview(a,b);return {review:x.review||y.review,incomplete:x.incomplete||y.incomplete};};
-console.log(JSON.stringify({datasetSha256:createHash('sha256').update(bytes).digest('hex'),pairs:rows.length,baseline:evaluate(rows,baseline),augmented:evaluate(rows,augmented),scope:'Pair-level review cues, not verified provenance; dataset labels supplied externally.'},null,2));
+console.log(JSON.stringify({datasetSha256:createHash('sha256').update(bytes).digest('hex'),pairs:rows.length,baseline:evaluate(rows,baseline),augmented:evaluate(rows,augmented),longWindow:metrics(rows,(a,b)=>longReview(a,b)),longWindowArabic:metrics(rows,(a,b)=>longReview(a,b,{arabic:true})),evaluationStatus:'exploratory_reused_test_sample',scope:'Pair-level review cues, not verified provenance; dataset labels supplied externally.'},null,2));
