@@ -3,7 +3,7 @@
 Every entry below happened. Nothing here is claimed that is not listed. Update this file only with things that actually happened.
 
 ## How ProofGap X was built
-All code, tests, docs and benchmarks were written by the Kiro agent in **Kiro Web, Vibe mode** sessions (13–14 Nov 2026), working from the maintainer's written phase briefs. The agent ran the tests and benchmarks in the Kiro sandbox and pushed branches and pull requests through the sandbox's `git`/`gh` tooling.
+The original phase 1–9 and 11 code, tests, docs and benchmarks described below were written by the Kiro agent in **Kiro Web, Vibe mode** sessions (13–14 Nov 2026), working from the maintainer's written phase briefs. The agent ran the tests and benchmarks in the Kiro sandbox and pushed branches and pull requests through the sandbox's `git`/`gh` tooling.
 
 | Kiro capability | Used? | Evidence |
 |---|---|---|
@@ -26,3 +26,6 @@ All code, tests, docs and benchmarks were written by the Kiro agent in **Kiro We
 
 ## What was not done by Kiro features
 Defects D1–D13 were found by tests and probes the agent wrote, not by any dedicated Kiro feature. Node 20, 22 and 24 were run from versions already installed in the sandbox (Phase 7), not through Kiro.
+
+## Subsequent maintenance
+Later changes include maintenance outside those Kiro sessions, including the 1 December PR #48 detection fixes. Do not attribute these later changes to Kiro unless a corresponding session is documented. The original Kiro evidence above remains the basis of the competition usage claim.

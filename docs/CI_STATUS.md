@@ -143,3 +143,9 @@ Validated branch head before this ledger update: `49fd3fb5c7ffcff1f8d21ea8a9cc3c
 - PR #44 remains Draft and unmerged. `main` is unchanged.
 
 **Disposition:** the review-preparation branch head passed both automated workflows. Production approval remains **NOT APPROVED** until the independent and human acceptance gates above are closed. This ledger update itself is a documentation-only commit and must not be described as tested until its own exact-SHA workflows complete.
+
+## Competition release — 1 December 2026 (supersedes historical branch-status statements)
+
+**Competition release validation (1 December 2026):** application commit `91ede8ef58d8e3ebf7f8711091cc353fb1538106` on main (PR #48) passed [CI](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46637958668), [published Pages byte verification](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46637958577), [multilingual browser smoke](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46637958532), and [cross-browser/security audit](https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/actions/runs/46637958505). These are automated checks, not independent certification or field-accuracy evidence. Subsequent documentation edits do not change the application logic; exact-SHA checks for later commits must be verified separately. See 
+
+PR #48 was merged into main after its four PR workflows passed. The four main workflows above passed on the exact application SHA. The released change corrects set-Jaccard pruning and longest-passage retention; its regression tests are not a field-accuracy benchmark. Older branch and draft statements above are historical. Production gates remain open. This ledger edit is documentation only; no later exact-SHA pass is implied.

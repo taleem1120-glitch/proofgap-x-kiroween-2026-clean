@@ -31,7 +31,7 @@ Use a desktop browser around 1400 px wide. The examples are synthetic and fictio
 2. Open the ProofGap X investigation demo. Show the eight-document example collapsing to one declared/observed origin, then contrast it with the independent-systems example. Explain the assumptions behind unknown links.
 3. Show the abstention example and its counterfactual plan.
 4. Open ProofGap Cite. Show six citations that resolve to one origin, then circular reporting and unresolved origin examples.
-5. Show the CLI check and its non-zero gap exit code only if the terminal is already prepared.
+5. Show the CLI report and explicit gap verdict if the terminal is already prepared; do not imply a special exit code unless demonstrated.
 6. Close by showing the known limitations and the fact that all displayed case data is synthetic.
 
 Detailed timed narration is in [DEMO.md](DEMO.md).
@@ -40,7 +40,7 @@ Detailed timed narration is in [DEMO.md](DEMO.md).
 
 The repository CI covers Node 20 and 22, security and metamorphic regressions, generated adversarial text cases, source/license checks, reproducible browser assets and Playwright interactions. The responsive browser suite checks multiple viewport widths, keyboard and pointer selection, RTL locale switching, case authoring and Pixel 7 emulation.
 
-Cross-engine Firefox and WebKit validation is being added separately; do not claim it has passed until its workflow is green. Automated browser tests are not a substitute for a human accessibility review or physical-device testing.
+Cross-engine Chromium, Firefox and WebKit validation and published Pages byte verification passed on the 1 December application commit `91ede8ef58d8e3ebf7f8711091cc353fb1538106`. See [CI_STATUS.md](CI_STATUS.md) for exact run links. Automated browser tests are not a substitute for a human accessibility review or physical-device testing.
 
 ## Important limitations — say these plainly
 
