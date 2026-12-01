@@ -18,3 +18,5 @@ jobs:
           node-version: '22'
       - run: node --test research/text-review/review.test.mjs
       - run: node --check research/text-review/evaluate-file.mjs
+
+      - run: python3 -m unittest discover -s research/text-review -p test_extract.py
