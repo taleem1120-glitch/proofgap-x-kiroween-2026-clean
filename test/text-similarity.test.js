@@ -73,3 +73,11 @@ test('length pruning is correct regardless of input order', () => {
   assert.equal(reverse.pairs.length, 1);
   assert.equal(forward.pairs[0].similarity, reverse.pairs[0].similarity);
 });
+test('unique-shingle pruning retains repeated documents despite different lengths', () => {
+  const left = base;
+  const right = base.repeat(2);
+  const result = findNearDuplicatePairs([{id:'a',text:left},{id:'b',text:right}]);
+  assert.equal(result.pairs.length,1);
+  assert.equal(result.pairs[0].similarity,1);
+  assert.equal(result.truncated,false);
+});

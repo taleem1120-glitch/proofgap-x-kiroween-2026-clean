@@ -94,9 +94,11 @@ export function detectSharedPassage(a, b, { minRunTokens = 60, maxCandidates = 2
       const n = endA - startA;
       longest = Math.max(longest, n);
       coveredUntilByAlignment.set(alignment, Math.max(coveredUntilByAlignment.get(alignment) ?? 0, endB - width + 1));
-      if (n >= minRunTokens && candidates.length < maxCandidates &&
+      if (n >= minRunTokens &&
           !candidates.some(x => x.startA === startA && x.startB === startB)) {
         candidates.push({ startA, startB, endA, endB, tokens: n, coverageA: n / A.length, coverageB: n / B.length });
+        candidates.sort((a, b) => b.tokens - a.tokens || a.startA - b.startA || a.startB - b.startB);
+        if (candidates.length > maxCandidates) candidates.pop();
       }
     }
   }

@@ -69,10 +69,10 @@ export function findNearDuplicatePairs(items, {
       shingleUpperBoundTotal += upper;
       grams = shingles(text, shingleWidth);
     }
-    prepared.push({ id: item.id, text, grams });
+    prepared.push({ id: item.id, normalized: text.join(''), grams });
   }
   const candidates = prepared.filter((x) => x.grams && x.grams.size > 0)
-    .sort((a, b) => a.text.length - b.text.length || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    .sort((a, b) => a.grams.size - b.grams.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
   const pairs = [];
   let comparisons = 0;
@@ -80,11 +80,10 @@ export function findNearDuplicatePairs(items, {
     const a = candidates[i];
     for (let j = i + 1; j < candidates.length; j++) {
       const b = candidates[j];
-      // Candidates are sorted by normalized length; once the ratio is too small,
-      // later candidates cannot qualify. Compare the shorter/longer ratio.
-      const lengthRatio = a.text.length / b.text.length;
-      if (lengthRatio < minSimilarity) break;
-      if (a.id === b.id || a.text.join('') === b.text.join('') || !a.grams || !b.grams) continue;
+      // Set Jaccard is bounded by the ratio of unique shingle counts, not
+      // document lengths. Repeated text may have very few distinct shingles.
+      if (a.grams.size / b.grams.size < minSimilarity) break;
+      if (a.id === b.id || a.normalized === b.normalized) continue;
       if (comparisons >= maxComparisons) { truncated = true; break outer; }
       comparisons++;
       const similarity = jaccard(a.grams, b.grams);
