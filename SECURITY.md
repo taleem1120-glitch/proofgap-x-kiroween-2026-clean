@@ -25,3 +25,6 @@ The maintainer will assess reproducibility and severity, coordinate a fix and de
 ## Scope limits
 
 The current project does not provide a managed service, cloud case storage, signed forensic evidence, chain of custody, or a 24/7 incident response service. Host operating system, browser, Node.js distribution, npm registry, endpoint security and hosting-provider risks are outside the application's own control and require separate assessment.
+
+## Coordinated disclosure and response
+The repository owner is the designated intake role. No paid bounty is offered. Limit testing to your own local synthetic instances; do not access other users' data or disrupt shared infrastructure. Coordinate remediation and disclosure privately. See [security readiness and incident procedure](docs/OSTIF_SECURITY_READINESS.md). This policy is not a blanket legal authorization for testing third-party infrastructure.
