@@ -10,7 +10,7 @@ permissions:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -21,3 +21,9 @@ jobs:
 
       - run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils)
       - run: python3 -m unittest discover -s research/text-review -p test_extract.py
+
+      - name: External PAN13 diagnostic
+        run: |
+          curl --fail --location --retry 2 --max-time 120 -o /tmp/pan13.zip 'https://zenodo.org/records/3715980/files/pan13-text-alignment-test-and-training.zip?download=1'
+          python3 research/text-review/pan13.py /tmp/pan13.zip /tmp/pan13.jsonl
+          node research/text-review/evaluate-file.mjs /tmp/pan13.jsonl
