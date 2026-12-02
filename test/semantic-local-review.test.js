@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {semanticLocalReview as review} from '../tools/experimental-text-review/semantic-local-review.mjs';
+const modelId='sha256:'+'a'.repeat(64);
+const embed=async()=>({modelId,complete:true,vector:[1,2]});
+const opts={modelId,embed,threshold:.8};
+test('provider contract returns advisory result only',async()=>{const r=await review('alpha','beta',opts);assert.equal(r.review,true);assert.equal(r.provenanceVerified,false);});
+test('invalid inputs rejected before provider invocation',async()=>{let calls=0;const o={...opts,embed:async()=>{calls++;}};for(const a of ['', 'ع'.repeat(4097),null])assert.equal((await review(a,'b',o)).incomplete,true);assert.equal((await review('a','b',{...o,threshold:0})).incomplete,true);assert.equal(calls,0);});
+test('provider failure and incomplete or mismatched outputs abstain',async()=>{for(const fn of [async()=>{throw Error('secret');},async()=>({modelId,complete:false,vector:[1,2]}),async()=>({modelId:'other',complete:true,vector:[1,2]}),async()=>null]){const r=await review('a','b',{...opts,embed:fn});assert.equal(r.incomplete,true);assert.equal(r.review,false);assert.equal(JSON.stringify(r).includes('secret'),false);}});
+test('invalid provider vectors abstain',async()=>{const r=await review('a','b',{...opts,embed:async()=>({modelId,complete:true,vector:[Infinity,1]})});assert.equal(r.incomplete,true);});
