@@ -22,7 +22,8 @@
     "cite": "node apps/proofgap-cite/cli.js apps/proofgap-cite/examples/water-note.md --sources apps/proofgap-cite/examples/sources",
     "showcase:cite": "node apps/proofgap-cite/cli.js apps/proofgap-cite/examples/water-note.md --sources apps/proofgap-cite/examples/sources --format html --out apps/proofgap-cite/showcase.html",
     "release:evidence": "node scripts/release-evidence-bundle.mjs",
-    "release:evidence:verify": "node scripts/release-evidence-bundle.mjs --verify"
+    "release:evidence:verify": "node scripts/release-evidence-bundle.mjs --verify",
+    "review:experimental": "node tools/experimental-text-review/review-pair.mjs"
   },
   "files": [
     "src",
@@ -30,6 +31,7 @@
     "schemas",
     "examples",
     "viewer",
-    "NOTICE"
+    "NOTICE",
+    "tools/experimental-text-review"
   ]
 }

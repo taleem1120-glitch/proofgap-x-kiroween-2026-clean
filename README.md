@@ -100,3 +100,6 @@ Apache License 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Copyright 2
 ## Judge presentation
 
 See [`docs/JUDGE_BRIEF.md`](docs/JUDGE_BRIEF.md) for the concise judge brief, reproducible demo sequence, engineering evidence and explicit limitations. The timed 2:50 narration is in [`docs/DEMO.md`](docs/DEMO.md).
+
+## Optional experimental local text review (candidate)
+See [operator instructions and limitations](docs/EXPERIMENTAL_LOCAL_REVIEW.md). Separate opt-in research command; no change to provenance decisions. Not production approved.
