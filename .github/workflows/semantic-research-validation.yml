@@ -1,0 +1,42 @@
+name: Semantic research validation
+on:
+  push:
+    branches: [research/semantic-validation-2026-12-02]
+    paths:
+      - 'tools/experimental-text-review/**'
+      - 'test/semantic-*.test.js'
+      - '.github/workflows/semantic-research-validation.yml'
+permissions:
+  contents: read
+concurrency:
+  group: semantic-research
+  cancel-in-progress: true
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Regression tests
+        run: node --test test/semantic-*.test.js
+      - name: Install diagnostic dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/semantic-env"
+          "$RUNNER_TEMP/semantic-env/bin/python" -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          "$RUNNER_TEMP/semantic-env/bin/python" -m pip install sentence-transformers==3.4.1 transformers==4.49.0 huggingface-hub==0.29.3
+      - name: Resolve immutable revision and run diagnostic
+        env:
+          HF_HUB_DISABLE_TELEMETRY: '1'
+        run: |
+          PY="$RUNNER_TEMP/semantic-env/bin/python"
+          export MODEL_REVISION="$("$PY" -c 'from huggingface_hub import model_info; print(model_info("sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2").sha)')"
+          "$PY" tools/experimental-text-review/evaluate_semantic.py | tee semantic-results.json
+        shell: bash
+      - name: Preserve diagnostic output
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: semantic-diagnostic
+          path: semantic-results.json
+          if-no-files-found: error
