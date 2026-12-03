@@ -15,16 +15,18 @@ function verify(dir) {
   const sumsFile = join(folder, 'SHA256SUMS');
   if (!existsSync(sumsFile)) fail('SHA256SUMS is missing');
   const lines = readFileSync(sumsFile, 'utf8').trim().split(/\r?\n/).filter(Boolean);
-  if (!lines.length) fail('SHA256SUMS is empty');
+  const remaining = new Set(['manifest.json', 'source.tar']);
   for (const line of lines) {
     const match = /^([a-f0-9]{64})  ([A-Za-z0-9._-]+)$/.exec(line);
     if (!match) fail('invalid checksum line: ' + line);
+    if (!remaining.delete(match[2])) fail('unexpected or duplicate checksum entry: ' + match[2]);
     const file = join(folder, match[2]);
     if (!existsSync(file)) fail('missing file: ' + match[2]);
     const actual = hash(readFileSync(file));
     if (actual !== match[1]) fail('checksum mismatch: ' + match[2]);
     console.log('OK ' + match[2] + ' ' + actual);
   }
+  if (remaining.size) fail('missing checksum for ' + [...remaining].join(', '));
   const manifest = JSON.parse(readFileSync(join(folder, 'manifest.json'), 'utf8'));
   if (manifest.schema !== 'proofgap-release-evidence/v1') fail('unsupported manifest schema');
   if (!manifest.source || !/^[a-f0-9]{40}$/.test(manifest.source.commit || '')) fail('manifest source commit is missing or invalid');
@@ -77,7 +79,7 @@ function build(outputArg) {
   const manifest = {
     schema: 'proofgap-release-evidence/v1',
     repository: 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean',
-    pullRequest: 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/pull/44',
+    sourceUrl: 'https://github.com/taleem1120-glitch/proofgap-x-kiroween-2026-clean/commit/' + commit,
     source: { commit, branch, version: pkg.version, archive: 'source.tar' },
     sourceArchiveSha256: archiveHash,
     generatedAt: new Date().toISOString(),

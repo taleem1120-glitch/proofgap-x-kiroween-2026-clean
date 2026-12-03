@@ -26,7 +26,7 @@ Or supply an output directory outside the repository:
 The command refuses to package a dirty working tree and refuses to overwrite a non-empty output directory. It creates:
 
 - source.tar — Git archive of the exact HEAD commit; no working-tree-only files.
-- manifest.json — repository, PR, commit, branch, package version, archive digest, automated evidence references, open assurance gates and limitations.
+- manifest.json — repository, exact source URL, commit, branch, package version, archive digest, automated evidence references, open assurance gates and limitations.
 - SHA256SUMS — checksums for the manifest and source archive.
 
 ## Verify
@@ -45,7 +45,7 @@ The `source.tar` archive intentionally contains the committed source tree, not G
 
 1. Verify SHA256SUMS before extracting or reviewing.
 2. Extract source.tar in an isolated directory for source inspection. The archive intentionally contains no `.git` directory.
-3. Read `source.commit` from manifest.json and compare it with the intended PR #44 head before starting.
+3. Read `source.commit` from manifest.json and compare it with the intended frozen candidate commit before starting.
 4. **For the full test suite, use a clean Git checkout of that exact commit.** The release-bundle tests invoke Git commands and therefore cannot run from the extracted `source.tar` directory alone. Example:
 
        SHA="$(node -p "require('./bundle/manifest.json').source.commit")"
