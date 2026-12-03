@@ -31,6 +31,7 @@ test('release evidence bundle binds source archive and manifest with verifiable 
   const manifest = JSON.parse(readFileSync(join(bundle, 'manifest.json'), 'utf8'));
   assert.equal(manifest.schema, 'proofgap-release-evidence/v1');
   assert.match(manifest.source.commit, /^[a-f0-9]{40}$/);
+  assert.equal(manifest.sourceUrl, manifest.repository + '/commit/' + sha);
   assert.match(manifest.sourceArchiveSha256, /^[a-f0-9]{64}$/);
   assert.equal(manifest.independentAssurance.productionApproval, 'NO_GO');
 
@@ -38,6 +39,16 @@ test('release evidence bundle binds source archive and manifest with verifiable 
   assert.equal(verified.status, 0, verified.stderr || verified.stdout);
   assert.match(verified.stdout, /VERIFIED commit/);
 
+  const sumsPath = join(bundle, 'SHA256SUMS');
+  const sums = readFileSync(sumsPath, 'utf8');
+  const archiveEntry = sums.split('\n').find(line => line.endsWith('  source.tar'));
+  for (const incomplete of [archiveEntry, archiveEntry + '\n' + archiveEntry]) {
+    writeFileSync(sumsPath, incomplete + '\n');
+    const check = spawnSync(process.execPath, [builder, '--verify', bundle], { encoding: 'utf8' });
+    assert.notEqual(check.status, 0);
+    assert.match(check.stderr, /missing checksum|duplicate checksum/);
+  }
+  writeFileSync(sumsPath, sums);
   writeFileSync(join(bundle, 'source.tar'), Buffer.from('tampered'));
   const rejected = spawnSync(process.execPath, [builder, '--verify', bundle], { cwd: root, encoding: 'utf8' });
   assert.notEqual(rejected.status, 0);
